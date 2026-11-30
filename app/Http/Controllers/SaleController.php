@@ -11,7 +11,9 @@ class SaleController extends Controller
 {
     public function index(Request $request): View
     {
-        $sales = Sale::with('user')->withCount('items')
+        $user = $request->user();
+        $sales = Sale::with('user', 'branch')->withCount('items')
+            ->forUser($user)
             ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->from))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->to))
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
@@ -20,12 +22,15 @@ class SaleController extends Controller
                 ->orWhereLike('vehicle_plate', '%'.$request->q.'%')))
             ->latest()->paginate(15)->withQueryString();
 
-        return view('sales.index', compact('sales'));
+        $showBranch = $user->branch_id === null;
+
+        return view('sales.index', compact('sales', 'showBranch'));
     }
 
     public function show(Sale $sale): View
     {
-        $sale->load('items', 'user');
+        abort_unless(request()->user()->canAccessBranch($sale->branch_id), 403);
+        $sale->load('items', 'user', 'branch');
 
         return view('sales.show', compact('sale'));
     }
@@ -33,6 +38,7 @@ class SaleController extends Controller
     public function suratJalanIndex(Request $request): View
     {
         $sales = Sale::withCount('items')
+            ->forUser($request->user())
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->whereLike('invoice_no', '%'.$request->q.'%')
                 ->orWhereLike('customer_name', '%'.$request->q.'%')
@@ -44,6 +50,7 @@ class SaleController extends Controller
 
     public function suratJalan(Sale $sale): View
     {
+        abort_unless(request()->user()->canAccessBranch($sale->branch_id), 403);
         $sale->load('items');
 
         return view('sales.surat-jalan', compact('sale'));
@@ -51,6 +58,7 @@ class SaleController extends Controller
 
     public function settle(Sale $sale): RedirectResponse
     {
+        abort_unless(request()->user()->canAccessBranch($sale->branch_id), 403);
         $sale->update(['paid' => $sale->total]);
 
         return back()->with('ok', 'Piutang dilunasi.');

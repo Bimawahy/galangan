@@ -15,15 +15,17 @@ class ReportController extends Controller
         $request->validate(['from' => ['nullable', 'date'], 'to' => ['nullable', 'date']]);
         $from = Carbon::parse($request->input('from') ?: now()->startOfMonth())->startOfDay();
         $to = Carbon::parse($request->input('to') ?: now())->endOfDay();
+        $user = $request->user();
 
-        $sales = fn () => Sale::whereBetween('created_at', [$from, $to]);
+        $sales = fn () => Sale::forUser($user)->whereBetween('created_at', [$from, $to]);
 
         if ($request->query('export') === 'csv') {
             $perDay = $sales()->selectRaw('date(created_at) as hari, COUNT(*) as trx, SUM(total) as omzet')
                 ->groupBy('hari')->orderBy('hari')->get();
             $perMethod = $sales()->selectRaw('payment_method, COUNT(*) as trx, SUM(total) as omzet')
                 ->groupBy('payment_method')->get();
-            $perProduct = SaleItem::whereBetween('created_at', [$from, $to])
+            $perProduct = SaleItem::query()
+                ->whereHas('sale', fn ($q) => $q->forUser($user)->whereBetween('created_at', [$from, $to]))
                 ->selectRaw('product_name, unit, SUM(qty) as qty, SUM(subtotal) as omzet')
                 ->groupBy('product_name', 'unit')->orderByDesc('omzet')->get();
             $rows = $sales()->with('user')->withCount('items')->orderBy('created_at')->get();
@@ -35,7 +37,8 @@ class ReportController extends Controller
         // shortcut: date() ada di SQLite/MySQL/Postgres-compatible? Postgres juga mendukung date(); SQL Server tidak, ganti ke CAST bila pindah.
         $perDay =$sales()->selectRaw('date(created_at) as hari, COUNT(*) as trx, SUM(total) as omzet')->groupBy('hari')->orderBy('hari')->get();
         $perMethod = $sales()->selectRaw('payment_method, COUNT(*) as trx, SUM(total) as omzet')->groupBy('payment_method')->get();
-        $perProduct = SaleItem::whereBetween('created_at', [$from, $to])
+        $perProduct = SaleItem::query()
+            ->whereHas('sale', fn ($q) => $q->forUser($user)->whereBetween('created_at', [$from, $to]))
             ->selectRaw('product_name, unit, SUM(qty) as qty, SUM(subtotal) as omzet')
             ->groupBy('product_name', 'unit')->orderByDesc('omzet')->get();
 

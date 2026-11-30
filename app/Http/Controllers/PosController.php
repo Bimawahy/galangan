@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\Product;
 use App\Models\Sale;
 use App\Models\StockMovement;
+use App\Support\BranchContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +47,7 @@ class PosController extends Controller
             $total = 0;
             $lines = [];
             $moves = [];
+            $branchId = BranchContext::resolveForUser($request->user());
 
             foreach ($data['items'] as $row) {
                 // Harga selalu diambil dari database, bukan dari klien.
@@ -70,7 +72,7 @@ class PosController extends Controller
                     'subtotal' => $subtotal,
                 ];
                 $product->decrement('stock', $qty);
-                $moves[] = ['product_id' => $product->id, 'user_id' => $request->user()->id, 'type' => 'keluar', 'qty' => -$qty, 'note' => 'Penjualan'];
+                $moves[] = ['product_id' => $product->id, 'user_id' => $request->user()->id, 'branch_id' => $branchId, 'type' => 'keluar', 'qty' => -$qty, 'note' => 'Penjualan'];
             }
 
             $discount = (int) ($data['discount'] ?? 0);
@@ -94,6 +96,7 @@ class PosController extends Controller
             $sale = Sale::create([
                 'invoice_no' => 'TMP-'.uniqid(),
                 'user_id' => $request->user()->id,
+                'branch_id' => $branchId,
                 'customer_id' => $customer?->id,
                 'customer_name' => $customer?->name,
                 'vehicle_plate' => isset($data['vehicle_plate']) ? strtoupper($data['vehicle_plate']) : null,

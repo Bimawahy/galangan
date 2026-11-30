@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Sale;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -13,7 +14,13 @@ class RoleAccessTest extends TestCase
 
     private function as(?string $role): static
     {
-        return $this->actingAs(User::factory()->create(['username' => uniqid($role), 'role' => $role]));
+        $branchId = $role === 'admin' ? Branch::query()->where('code', 'PST')->value('id') : null;
+
+        return $this->actingAs(User::factory()->create([
+            'username' => uniqid($role ?? 'x'),
+            'role' => $role,
+            'branch_id' => $branchId,
+        ]));
     }
 
     public function test_akses_per_role(): void
@@ -42,7 +49,8 @@ class RoleAccessTest extends TestCase
 
     public function test_surat_jalan_menampilkan_barang_tanpa_harga_dan_owner_ditolak(): void
     {
-        $sale = Sale::create(['invoice_no' => 'T-9', 'user_id' => User::factory()->create()->id, 'customer_name' => 'Pak Budi', 'vehicle_plate' => 'L 1234 AB', 'total' => 500000, 'paid' => 0]);
+        $branchId = Branch::query()->where('code', 'PST')->value('id');
+        $sale = Sale::create(['invoice_no' => 'T-9', 'user_id' => User::factory()->create()->id, 'branch_id' => $branchId, 'customer_name' => 'Pak Budi', 'vehicle_plate' => 'L 1234 AB', 'total' => 500000, 'paid' => 0]);
         $sale->items()->create(['product_name' => 'Pasir Urug', 'unit' => 'm3', 'qty' => 6, 'price' => 250000, 'subtotal' => 1500000]);
 
         $this->as('admin')->get("/surat-jalan/{$sale->id}?alamat=Jl.+Mawar&sopir=Joko")
@@ -61,7 +69,7 @@ class RoleAccessTest extends TestCase
 
     public function test_owner_tidak_bisa_melunasi_dan_master_bisa_lihat_sebagai(): void
     {
-        $sale = Sale::create(['invoice_no' => 'T-1', 'user_id' => User::factory()->create()->id, 'total' => 100, 'paid' => 0]);
+        $sale = Sale::create(['invoice_no' => 'T-1', 'user_id' => User::factory()->create()->id, 'branch_id' => Branch::query()->where('code', 'PST')->value('id'), 'total' => 100, 'paid' => 0]);
         $this->as('owner')->post("/penjualan/{$sale->id}/lunas")->assertForbidden();
         $this->assertSame(0, $sale->fresh()->paid);
 

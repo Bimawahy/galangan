@@ -28,9 +28,9 @@ class MasterController extends Controller
 
         $add('Koneksi database', fn () => [(bool) DB::connection()->getPdo(), config('database.default')]);
         $add('Tabel utama', function () {
-            $missing = collect(['users', 'products', 'sales', 'sale_items'])->reject(fn ($t) => Schema::hasTable($t));
+            $missing = collect(['users', 'products', 'sales', 'sale_items', 'branches'])->reject(fn ($t) => Schema::hasTable($t));
 
-            return [$missing->isEmpty(), $missing->isEmpty() ? 'users, products, sales, sale_items ada' : 'Hilang: '.$missing->implode(', ')];
+            return [$missing->isEmpty(), $missing->isEmpty() ? 'users, products, sales, sale_items, branches ada' : 'Hilang: '.$missing->implode(', ')];
         });
         $add('Migration', function () {
             $files = collect(glob(database_path('migrations/*.php')))->map(fn ($f) => basename($f, '.php'));

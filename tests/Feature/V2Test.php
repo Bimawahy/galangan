@@ -16,7 +16,13 @@ class V2Test extends TestCase
 
     private function admin(): static
     {
-        return $this->actingAs(User::factory()->create(['username' => uniqid('a'), 'role' => 'admin']));
+        $branchId = \App\Models\Branch::query()->where('code', 'PST')->value('id');
+
+        return $this->actingAs(User::factory()->create([
+            'username' => uniqid('a'),
+            'role' => 'admin',
+            'branch_id' => $branchId,
+        ]));
     }
 
     private function owner(): static
@@ -67,7 +73,13 @@ class V2Test extends TestCase
 
     public function test_laporan_dan_csv(): void
     {
-        $sale = Sale::create(['invoice_no' => 'T-1', 'user_id' => User::factory()->create()->id, 'total' => 300, 'paid' => 100]);
+        $sale = Sale::create([
+            'invoice_no' => 'T-1',
+            'user_id' => User::factory()->create()->id,
+            'branch_id' => \App\Models\Branch::query()->where('code', 'PST')->value('id'),
+            'total' => 300,
+            'paid' => 100,
+        ]);
         $this->owner()->get('/laporan')->assertOk()->assertSee('Rp 300');
         $res = $this->get('/laporan?export=csv')->assertOk()->assertDownload();
         $this->assertStringStartsWith("\xEF\xBB\xBF", $res->streamedContent());

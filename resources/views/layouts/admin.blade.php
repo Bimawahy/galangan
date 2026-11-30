@@ -65,7 +65,7 @@
 <body>
 @php $role = auth()->user()->activeRole(); @endphp
 <aside>
-    <div class="brand"><i>⛰️</i> <span>Galian Pasir <small class="muted">v2.0</small></span></div>
+    <div class="brand"><i>⛰️</i> <span>Galian Pasir <small class="muted">v3.0</small></span></div>
     <nav>
         <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">📊 Dashboard</a>
         @if (in_array($role, ['admin', 'master']))

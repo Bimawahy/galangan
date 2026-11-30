@@ -1,4 +1,4 @@
-# Galian Pasir POS v2
+# Galian Pasir POS v3
 
 Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **admin** (operasional), **owner** (pantau laporan & pelanggan), dan **master** (akses penuh + cek sistem).
 
@@ -6,7 +6,7 @@ Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **
 |---|---|
 | **Level keamanan (standar kode)** | **L2 — Aplikasi** (auth, CSRF, role, validasi input) |
 | **Level target (internet / produksi)** | **L3 — Produksi** setelah checklist di [KEAMANAN.md](KEAMANAN.md) (HTTPS, debug mati, password kuat) |
-| **Row-level security lanjutan** | **Rencana v3** (belum di v2 — isolasi data per cabang/user, dll.) |
+| **Row-level security (cabang)** | **v3.0 aktif** — admin terikat cabang; lihat [ROADMAP-V3.md](ROADMAP-V3.md) |
 
 ## Fitur utama
 

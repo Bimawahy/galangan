@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\StockMovement;
+use App\Support\BranchContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,12 @@ class StockController extends Controller
                 throw ValidationException::withMessages(['qty' => 'Stok tidak boleh minus.']);
             }
             $product->increment('stock', $qty);
-            StockMovement::create([...$data, 'qty' => $qty, 'user_id' => $request->user()->id]);
+            StockMovement::create([
+                ...$data,
+                'qty' => $qty,
+                'user_id' => $request->user()->id,
+                'branch_id' => BranchContext::resolveForUser($request->user()),
+            ]);
         });
 
         return back()->with('ok', 'Stok dicatat.');

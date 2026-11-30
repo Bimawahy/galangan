@@ -19,9 +19,9 @@ Dokumen ini merangkum **perlindungan yang sudah diterapkan** di kode dan **langk
 
 ## v2 vs v3 (keamanan data)
 
-**Versi 2 (sekarang):** Pembatasan lewat **role** — menu dan route per `admin` / `owner` / `master` (middleware + tes akses). Tidak ada isolasi baris per kasir/cabang di database.
+**Versi 2:** Pembatasan lewat **role** (menu & route).
 
-**Versi 3 (rencana, belum dikerjakan):** **Row-level security** lanjutan (mis. multi-cabang, filter transaksi per user, kebijakan di level database). Fitur ini **sengaja ditunda**; v2 tidak mengimplementasikannya.
+**Versi 3.0 (mulai):** **Row-level per cabang** — admin hanya melihat/mengelola penjualan cabang sendiri; owner/master melihat semua. Detail: [ROADMAP-V3.md](ROADMAP-V3.md).
 
 ---
 

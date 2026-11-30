@@ -34,7 +34,7 @@ class MenuAccessTest extends TestCase
         return [
             'admin' => [
                 'admin',
-                ['/dashboard', '/kasir', '/produk', '/penjualan', '/surat-jalan', '/stok', '/pelanggan'],
+                ['/dashboard', '/kasir', '/produk', '/penjualan', '/surat-jalan', '/stok', '/pembelian', '/pelanggan'],
                 ['/laporan', '/master'],
             ],
             'owner' => [
@@ -44,7 +44,7 @@ class MenuAccessTest extends TestCase
             ],
             'master' => [
                 'master',
-                ['/dashboard', '/kasir', '/produk', '/penjualan', '/surat-jalan', '/stok', '/pelanggan', '/laporan', '/master'],
+                ['/dashboard', '/kasir', '/produk', '/penjualan', '/surat-jalan', '/stok', '/pembelian', '/pelanggan', '/laporan', '/master'],
                 [],
             ],
         ];

@@ -72,6 +72,7 @@
             <a href="{{ route('pos') }}" class="{{ request()->routeIs('pos') ? 'on' : '' }}">🧾 Kasir (POS)</a>
             <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">🪨 Produk &amp; Stok</a>
             <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'on' : '' }}">📦 Riwayat Stok</a>
+            <a href="{{ route('purchases.index') }}" class="{{ request()->routeIs('purchases.*') ? 'on' : '' }}">🛒 Pembelian</a>
             <a href="{{ route('delivery.index') }}" class="{{ request()->routeIs('delivery.*') ? 'on' : '' }}">🚚 Surat Jalan</a>
         @endif
         @if (in_array($role, ['owner', 'master']))

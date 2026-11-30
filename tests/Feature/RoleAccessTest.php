@@ -27,10 +27,10 @@ class RoleAccessTest extends TestCase
     {
         // [role => [url => status yang diharapkan]]
         $matrix = [
-            'admin' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 403, '/stok' => 200, '/pelanggan' => 200, '/master' => 403],
-            'owner' => ['/dashboard' => 200, '/kasir' => 403, '/produk' => 403, '/penjualan' => 200, '/surat-jalan' => 403, '/laporan' => 200, '/stok' => 403, '/pelanggan' => 200, '/master' => 403],
-            'master' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 200, '/stok' => 200, '/pelanggan' => 200, '/master' => 200],
-            'tanpa-role' => ['/dashboard' => 403, '/kasir' => 403, '/produk' => 403, '/penjualan' => 403, '/surat-jalan' => 403, '/laporan' => 403, '/stok' => 403, '/pelanggan' => 403, '/master' => 403],
+            'admin' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 403, '/stok' => 200, '/pembelian' => 200, '/pelanggan' => 200, '/master' => 403],
+            'owner' => ['/dashboard' => 200, '/kasir' => 403, '/produk' => 403, '/penjualan' => 200, '/surat-jalan' => 403, '/laporan' => 200, '/stok' => 403, '/pembelian' => 403, '/pelanggan' => 200, '/master' => 403],
+            'master' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 200, '/stok' => 200, '/pembelian' => 200, '/pelanggan' => 200, '/master' => 200],
+            'tanpa-role' => ['/dashboard' => 403, '/kasir' => 403, '/produk' => 403, '/penjualan' => 403, '/surat-jalan' => 403, '/laporan' => 403, '/stok' => 403, '/pembelian' => 403, '/pelanggan' => 403, '/master' => 403],
         ];
 
         foreach ($matrix as $role => $pages) {

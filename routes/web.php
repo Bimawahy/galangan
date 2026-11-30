@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MasterController;
 use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SaleController;
 use App\Http\Controllers\StockController;
@@ -43,6 +44,10 @@ Route::middleware(['auth', 'role:admin,master'])->group(function () {
 
     Route::get('/stok', [StockController::class, 'index'])->name('stock.index');
     Route::post('/stok', [StockController::class, 'store'])->name('stock.store');
+
+    Route::get('/pembelian', [PurchaseController::class, 'index'])->name('purchases.index');
+    Route::post('/pembelian', [PurchaseController::class, 'store'])->name('purchases.store');
+    Route::get('/pembelian/{purchase}', [PurchaseController::class, 'show'])->name('purchases.show');
 
     Route::put('/pelanggan/{customer}', [CustomerController::class, 'update'])->name('customers.update');
 

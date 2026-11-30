@@ -6,7 +6,11 @@ Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **
 |---|---|
 | **Level keamanan (standar kode)** | **L2 — Aplikasi** (auth, CSRF, role, validasi input) |
 | **Level target (internet / produksi)** | **L3 — Produksi** setelah checklist di [KEAMANAN.md](KEAMANAN.md) (HTTPS, debug mati, password kuat) |
-| **Row-level security (cabang)** | **v3.0 aktif** — admin terikat cabang; lihat [ROADMAP-V3.md](ROADMAP-V3.md) |
+| **Row-level security (cabang)** | **v3.0** — default **satu kantor (Pusat)**; multi-cabang opsional — [ROADMAP-V3.md](ROADMAP-V3.md) |
+
+### Satu kantor
+
+Jika hanya punya **satu galangan / satu kantor**, abaikan istilah “cabang”. Migrasi membuat cabang **Pusat** otomatis; tidak ada menu cabang di layar. Tidak perlu setting tambahan.
 
 ## Fitur utama
 

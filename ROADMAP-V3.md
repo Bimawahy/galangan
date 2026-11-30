@@ -1,5 +1,15 @@
 # Roadmap v3 — Galian Pasir POS
 
+## Satu kantor saja (kebanyakan pemakaian)
+
+Galangan dengan **satu lokasi** tidak perlu mengatur cabang manual. Sistem otomatis memakai cabang **Pusat** (`PST`):
+
+- Semua admin terhubung ke cabang itu (di belakang layar, untuk keamanan data).
+- Di tampilan **tidak ada** kolom “Cabang” selama hanya ada satu cabang di database.
+- Operasional sama seperti v2; Anda cukup pakai kasir & laporan seperti biasa.
+
+Fitur multi-cabang di bawah **opsional** — baru berguna jika nanti buka lokasi kedua.
+
 ## Sudah ada (v3.0 — fondasi)
 
 - [x] Tabel **cabang** (`branches`)

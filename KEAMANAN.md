@@ -21,7 +21,7 @@ Dokumen ini merangkum **perlindungan yang sudah diterapkan** di kode dan **langk
 
 **Versi 2:** Pembatasan lewat **role** (menu & route).
 
-**Versi 3.0 (mulai):** **Row-level per cabang** — admin hanya melihat/mengelola penjualan cabang sendiri; owner/master melihat semua. Detail: [ROADMAP-V3.md](ROADMAP-V3.md).
+**Versi 3.0:** Dasar **row-level** lewat cabang di database. Untuk **satu kantor**, hanya ada cabang **Pusat** — perilaku praktis sama seperti v2; isolasi antar-cabang baru relevan jika nanti ada lokasi kedua. Detail: [ROADMAP-V3.md](ROADMAP-V3.md).
 
 ---
 

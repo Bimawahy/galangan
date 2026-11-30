@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Sale;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,7 +23,8 @@ class SaleController extends Controller
                 ->orWhereLike('vehicle_plate', '%'.$request->q.'%')))
             ->latest()->paginate(15)->withQueryString();
 
-        $showBranch = $user->branch_id === null;
+        // Hanya tampilkan kolom cabang jika benar-benar ada lebih dari satu kantor.
+        $showBranch = Branch::count() > 1 && $user->branch_id === null;
 
         return view('sales.index', compact('sales', 'showBranch'));
     }

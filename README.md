@@ -2,6 +2,12 @@
 
 Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **admin** (operasional), **owner** (pantau laporan & pelanggan), dan **master** (akses penuh + cek sistem).
 
+| | |
+|---|---|
+| **Level keamanan (standar kode)** | **L2 — Aplikasi** (auth, CSRF, role, validasi input) |
+| **Row-level security** | **Role-based** — akses data mengikuti route & menu per role (bukan satu user melihat semua fitur) |
+| **Level target (internet / produksi)** | **L3 — Produksi** setelah checklist di [KEAMANAN.md](KEAMANAN.md) (HTTPS, debug mati, password kuat) |
+
 ## Fitur utama
 
 - Kasir (POS), diskon, pelanggan otomatis dari nama di kasir  
@@ -107,14 +113,14 @@ bash deploy/update.sh
 
 ## Struktur peran (ringkas)
 
-| Menu / fitur | Admin | Owner | Master |
-|--------------|:-----:|:-----:|:------:|
-| Kasir, produk, stok, surat jalan | ✓ | — | ✓ |
-| Penjualan (lihat) | ✓ | ✓ | ✓ |
-| Laporan + CSV | — | ✓ | ✓ |
-| Pelanggan (owner: lihat saja) | ✓ (edit) | ✓ | ✓ (edit) |
-| Stok menipis di dashboard | — | ✓ | ✓ |
-| Halaman Master | — | — | ✓ |
+| Menu / fitur | Admin | Owner | Master | Level akses data |
+|--------------|:-----:|:-----:|:------:|----------------|
+| Kasir, produk, stok, surat jalan | ✓ | — | ✓ | Tulis stok & jual |
+| Penjualan (lihat) | ✓ | ✓ | ✓ | Baca semua transaksi |
+| Laporan + CSV | — | ✓ | ✓ | Agregat periode |
+| Pelanggan (owner: lihat saja) | ✓ (edit) | ✓ | ✓ (edit) | Baca / ubah master data |
+| Stok menipis di dashboard | — | ✓ | ✓ | Baca stok (dashboard) |
+| Halaman Master | — | — | ✓ | Sistem & impersonate |
 
 ---
 

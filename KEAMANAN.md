@@ -4,6 +4,38 @@ Dokumen ini merangkum **perlindungan yang sudah diterapkan** di kode dan **langk
 
 ---
 
+## Level keamanan (L1–L4)
+
+| Level | Nama | Cocok untuk | Syarat utama |
+|:-----:|------|-------------|--------------|
+| **L1** | Development | Laptop sendiri, uji coba | `APP_DEBUG=true`, akun demo `password`, SQLite |
+| **L2** | Aplikasi | LAN kantor, tim terpercaya | L1 + **role** per menu, CSRF, throttle login, validasi POS |
+| **L3** | Produksi | Toko online / internet | L2 + **HTTPS**, `APP_DEBUG=false`, password acak, firewall VPS |
+| **L4** | Ketat | Data & uang sensitif | L3 + backup off-site, rotasi password, `composer audit` rutin, akses master dibatasi |
+
+**Posisi repositori ini:** kode siap **L2**; setelah deploy mengikuti checklist → **L3**.
+
+---
+
+## Row-level security (akses data per role)
+
+Kontrol **per baris data** di aplikasi ini diterapkan lewat **otorisasi role di server** (bukan akun database terpisah per kasir). Setiap request dicek: user boleh atau tidak membuka route/fitur; jika tidak, respons **403** dan data tidak dilayani.
+
+| Data / aksi | Admin | Owner | Master |
+|-------------|:-----:|:-----:|:------:|
+| Baca daftar & detail penjualan | ✓ | ✓ | ✓ |
+| Buat transaksi (kasir), ubah stok, edit pelanggan | ✓ | — | ✓ |
+| Laporan & export CSV | — | ✓ | ✓ |
+| Lihat pelanggan (tanpa ubah) | ✓ | ✓ | ✓ |
+| Tandai lunas / hapus produk | ✓ | — | ✓ |
+| Halaman Master & impersonate role | — | — | ✓ (hanya user `role=master` asli) |
+
+**Catatan:** Admin/owner yang sah memang boleh melihat **semua** transaksi (satu galangan, satu database). Pemisahan “hanya transaksi sendiri” **tidak** dipakai — yang dibatasi adalah **jenis fitur** per role, bukan filter `user_id` per baris.
+
+Jika nanti dibutuhkan isolasi per cabang/user, perlu penambahan kolom (mis. `branch_id`) + scope query; saat ini belum ada.
+
+---
+
 ## Yang sudah dilindungi di aplikasi
 
 | Area | Implementasi |

@@ -12,6 +12,17 @@ Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **
 
 Jika hanya punya **satu galangan / satu kantor**, abaikan istilah “cabang”. Migrasi membuat cabang **Pusat** otomatis; tidak ada menu cabang di layar. Tidak perlu setting tambahan.
 
+### Menu tidak bisa dibuka / error 500
+
+Setelah update dari GitHub (terutama v3), jalankan:
+
+```bash
+php artisan migrate
+php artisan galangan:reset-akun
+```
+
+Jika **403 Forbidden**: cek role — **Laporan** hanya owner/master; **Kasir/Produk** tidak untuk owner (sengaja).
+
 ## Fitur utama
 
 - Kasir (POS), diskon, pelanggan otomatis dari nama di kasir  

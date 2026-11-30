@@ -62,6 +62,21 @@ class User extends Authenticatable
         return $this->role === 'master' ? session('view_as', 'master') : $this->role;
     }
 
+    /** Cabang operasional admin (satu kantor: fallback ke Pusat jika branch_id kosong). */
+    public function operationalBranchId(): ?int
+    {
+        if ($this->branch_id !== null) {
+            return (int) $this->branch_id;
+        }
+        if ($this->activeRole() === 'admin') {
+            $id = Branch::query()->where('code', 'PST')->value('id');
+
+            return $id ? (int) $id : null;
+        }
+
+        return null;
+    }
+
     /** Row-level: admin hanya cabang sendiri; owner/master semua cabang. */
     public function canAccessBranch(?int $branchId): bool
     {
@@ -72,7 +87,9 @@ class User extends Authenticatable
             return true;
         }
         if ($this->activeRole() === 'admin') {
-            return (int) $this->branch_id === (int) $branchId;
+            $mine = $this->operationalBranchId();
+
+            return $mine !== null && $mine === (int) $branchId;
         }
 
         return false;

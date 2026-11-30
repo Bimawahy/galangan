@@ -10,10 +10,8 @@ class BranchContext
     /** Cabang operasional user (admin wajib punya branch_id). */
     public static function resolveForUser(User $user): int
     {
-        if ($user->branch_id !== null) {
-            return (int) $user->branch_id;
-        }
+        $id = $user->operationalBranchId();
 
-        return (int) Branch::query()->orderBy('id')->value('id');
+        return $id ?? (int) Branch::query()->orderBy('id')->value('id');
     }
 }

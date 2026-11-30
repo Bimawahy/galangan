@@ -17,22 +17,11 @@ Dokumen ini merangkum **perlindungan yang sudah diterapkan** di kode dan **langk
 
 ---
 
-## Row-level security (akses data per role)
+## v2 vs v3 (keamanan data)
 
-Kontrol **per baris data** di aplikasi ini diterapkan lewat **otorisasi role di server** (bukan akun database terpisah per kasir). Setiap request dicek: user boleh atau tidak membuka route/fitur; jika tidak, respons **403** dan data tidak dilayani.
+**Versi 2 (sekarang):** Pembatasan lewat **role** — menu dan route per `admin` / `owner` / `master` (middleware + tes akses). Tidak ada isolasi baris per kasir/cabang di database.
 
-| Data / aksi | Admin | Owner | Master |
-|-------------|:-----:|:-----:|:------:|
-| Baca daftar & detail penjualan | ✓ | ✓ | ✓ |
-| Buat transaksi (kasir), ubah stok, edit pelanggan | ✓ | — | ✓ |
-| Laporan & export CSV | — | ✓ | ✓ |
-| Lihat pelanggan (tanpa ubah) | ✓ | ✓ | ✓ |
-| Tandai lunas / hapus produk | ✓ | — | ✓ |
-| Halaman Master & impersonate role | — | — | ✓ (hanya user `role=master` asli) |
-
-**Catatan:** Admin/owner yang sah memang boleh melihat **semua** transaksi (satu galangan, satu database). Pemisahan “hanya transaksi sendiri” **tidak** dipakai — yang dibatasi adalah **jenis fitur** per role, bukan filter `user_id` per baris.
-
-Jika nanti dibutuhkan isolasi per cabang/user, perlu penambahan kolom (mis. `branch_id`) + scope query; saat ini belum ada.
+**Versi 3 (rencana, belum dikerjakan):** **Row-level security** lanjutan (mis. multi-cabang, filter transaksi per user, kebijakan di level database). Fitur ini **sengaja ditunda**; v2 tidak mengimplementasikannya.
 
 ---
 

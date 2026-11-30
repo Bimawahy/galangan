@@ -1,59 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Galian Pasir POS v2
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi kasir (POS) untuk galian pasir berbasis **Laravel**. Mendukung peran **admin** (operasional), **owner** (pantau laporan & pelanggan), dan **master** (akses penuh + cek sistem).
 
-## About Laravel
+## Fitur utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Kasir (POS), diskon, pelanggan otomatis dari nama di kasir  
+- Produk & stok, riwayat stok (masuk / koreksi / keluar saat jual)  
+- Penjualan, struk, surat jalan, pelunasan tempo  
+- Laporan periode + unduh **CSV** (format Excel Indonesia)  
+- Pembatasan menu dan route per role  
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Persyaratan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Komponen | Versi |
+|----------|--------|
+| PHP | 8.2+ (ekstensi: `mbstring`, `pdo`, `openssl`, `fileinfo`, `sqlite3` atau driver DB lain) |
+| Composer | 2.x |
+| Database | SQLite (dev) atau MySQL / PostgreSQL (produksi) |
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Menjalankan di komputer (lokal)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 1. Clone repository
 
-## Laravel Sponsors
+```bash
+git clone https://github.com/Bimawahy/galangan.git
+cd galangan
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 2. Instal dependensi
 
-### Premium Partners
+```bash
+composer install
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 3. Konfigurasi environment
 
-## Contributing
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Untuk SQLite (default di `.env.example`), pastikan file database ada:
 
-## Code of Conduct
+```bash
+# Windows (PowerShell) — jika belum ada database/database.sqlite
+New-Item -ItemType File -Path database\database.sqlite -Force
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Atau ubah `.env` untuk MySQL/PostgreSQL (`DB_CONNECTION`, `DB_HOST`, dll.).
 
-## Security Vulnerabilities
+### 4. Migrasi dan data awal
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+php artisan migrate --seed
+```
 
-## License
+Ini membuat tabel, produk contoh, dan user `admin` / `owner` / `master`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 5. Jalankan server
+
+```bash
+php artisan serve
+```
+
+Buka browser: **http://127.0.0.1:8000** → halaman login.
+
+### Akun demo
+
+Lihat **[AKUN-LOGIN.md](AKUN-LOGIN.md)** (username & password lokal, cara reset).
+
+Reset password demo tanpa mengubah produk:
+
+```bash
+php artisan galangan:reset-akun
+```
+
+### Menjalankan tes otomatis
+
+```bash
+php artisan test
+```
+
+---
+
+## Deploy ke server (produksi)
+
+Panduan lengkap: **[deploy/PANDUAN.md](deploy/PANDUAN.md)** (Ubuntu 22.04, Nginx, PostgreSQL, HTTPS).
+
+Ringkas setelah clone di VPS:
+
+```bash
+bash deploy/setup-ubuntu-22.04.sh
+# atau dengan domain + SSL:
+DOMAIN=toko.anda.com EMAIL=anda@mail.com bash deploy/setup-ubuntu-22.04.sh
+```
+
+Update setelah `git push` baru:
+
+```bash
+bash deploy/update.sh
+```
+
+---
+
+## Struktur peran (ringkas)
+
+| Menu / fitur | Admin | Owner | Master |
+|--------------|:-----:|:-----:|:------:|
+| Kasir, produk, stok, surat jalan | ✓ | — | ✓ |
+| Penjualan (lihat) | ✓ | ✓ | ✓ |
+| Laporan + CSV | — | ✓ | ✓ |
+| Pelanggan (owner: lihat saja) | ✓ (edit) | ✓ | ✓ (edit) |
+| Stok menipis di dashboard | — | ✓ | ✓ |
+| Halaman Master | — | — | ✓ |
+
+---
+
+## Keamanan
+
+Ringkasan proteksi dan checklist produksi ada di **[KEAMANAN.md](KEAMANAN.md)**.
+
+Aplikasi ini memakai **CSRF**, **session login**, **throttle login**, **validasi input**, dan **middleware role** pada route sensitif. Untuk internet publik, wajib ganti password default, matikan `APP_DEBUG`, dan pakai **HTTPS** (lihat file keamanan di atas).
+
+---
+
+## Lisensi
+
+Proyek aplikasi kasir ini; framework Laravel berlisensi [MIT](https://opensource.org/licenses/MIT).

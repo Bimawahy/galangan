@@ -20,10 +20,10 @@ class RoleAccessTest extends TestCase
     {
         // [role => [url => status yang diharapkan]]
         $matrix = [
-            'admin' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/master' => 403],
-            'owner' => ['/dashboard' => 200, '/kasir' => 403, '/produk' => 403, '/penjualan' => 200, '/surat-jalan' => 403, '/master' => 403],
-            'master' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/master' => 200],
-            'tanpa-role' => ['/dashboard' => 403, '/kasir' => 403, '/produk' => 403, '/penjualan' => 403, '/surat-jalan' => 403, '/master' => 403],
+            'admin' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 403, '/stok' => 200, '/pelanggan' => 200, '/master' => 403],
+            'owner' => ['/dashboard' => 200, '/kasir' => 403, '/produk' => 403, '/penjualan' => 200, '/surat-jalan' => 403, '/laporan' => 200, '/stok' => 403, '/pelanggan' => 200, '/master' => 403],
+            'master' => ['/dashboard' => 200, '/kasir' => 200, '/produk' => 200, '/penjualan' => 200, '/surat-jalan' => 200, '/laporan' => 200, '/stok' => 200, '/pelanggan' => 200, '/master' => 200],
+            'tanpa-role' => ['/dashboard' => 403, '/kasir' => 403, '/produk' => 403, '/penjualan' => 403, '/surat-jalan' => 403, '/laporan' => 403, '/stok' => 403, '/pelanggan' => 403, '/master' => 403],
         ];
 
         foreach ($matrix as $role => $pages) {
@@ -35,8 +35,8 @@ class RoleAccessTest extends TestCase
 
     public function test_tampilan_dashboard_beda_per_role(): void
     {
-        $this->as('owner')->get('/dashboard')->assertSee('Omzet 7 hari terakhir')->assertDontSee('Stok menipis');
-        $this->as('admin')->get('/dashboard')->assertSee('Stok menipis')->assertDontSee('Omzet 7 hari terakhir');
+        $this->as('owner')->get('/dashboard')->assertSee('Omzet 7 hari terakhir')->assertSee('Stok menipis');
+        $this->as('admin')->get('/dashboard')->assertSee('Transaksi terakhir')->assertDontSee('Stok menipis')->assertDontSee('Omzet 7 hari terakhir');
         $this->as('master')->get('/dashboard')->assertSee('Omzet 7 hari terakhir')->assertSee('Stok menipis');
     }
 
@@ -49,6 +49,14 @@ class RoleAccessTest extends TestCase
             ->assertOk()->assertSee('SJ-T-9')->assertSee('Pak Budi')->assertSee('L 1234 AB')
             ->assertSee('Pasir Urug')->assertSee('Jl. Mawar')->assertSee('Joko')->assertDontSee('250.000');
         $this->as('owner')->get("/surat-jalan/{$sale->id}")->assertForbidden();
+    }
+
+    public function test_owner_bisa_lihat_pelanggan_tapi_tidak_bisa_ubah(): void
+    {
+        $customer = \App\Models\Customer::create(['name' => 'Pak Andi']);
+        $this->as('owner')->get('/pelanggan')->assertOk()->assertSee('Pak Andi');
+        $this->as('owner')->put("/pelanggan/{$customer->id}", ['name' => 'Diubah'])->assertForbidden();
+        $this->assertSame('Pak Andi', $customer->fresh()->name);
     }
 
     public function test_owner_tidak_bisa_melunasi_dan_master_bisa_lihat_sebagai(): void

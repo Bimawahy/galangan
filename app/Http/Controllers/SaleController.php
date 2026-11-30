@@ -15,9 +15,9 @@ class SaleController extends Controller
             ->when($request->filled('from'), fn ($q) => $q->whereDate('created_at', '>=', $request->from))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('created_at', '<=', $request->to))
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
-                ->where('invoice_no', 'like', '%'.$request->q.'%')
-                ->orWhere('customer_name', 'like', '%'.$request->q.'%')
-                ->orWhere('vehicle_plate', 'like', '%'.$request->q.'%')))
+                ->whereLike('invoice_no', '%'.$request->q.'%')
+                ->orWhereLike('customer_name', '%'.$request->q.'%')
+                ->orWhereLike('vehicle_plate', '%'.$request->q.'%')))
             ->latest()->paginate(15)->withQueryString();
 
         return view('sales.index', compact('sales'));
@@ -34,9 +34,9 @@ class SaleController extends Controller
     {
         $sales = Sale::withCount('items')
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
-                ->where('invoice_no', 'like', '%'.$request->q.'%')
-                ->orWhere('customer_name', 'like', '%'.$request->q.'%')
-                ->orWhere('vehicle_plate', 'like', '%'.$request->q.'%')))
+                ->whereLike('invoice_no', '%'.$request->q.'%')
+                ->orWhereLike('customer_name', '%'.$request->q.'%')
+                ->orWhereLike('vehicle_plate', '%'.$request->q.'%')))
             ->latest()->paginate(15)->withQueryString();
 
         return view('sales.surat-jalan-index', compact('sales'));

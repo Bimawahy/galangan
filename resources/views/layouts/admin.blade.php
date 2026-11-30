@@ -65,13 +65,20 @@
 <body>
 @php $role = auth()->user()->activeRole(); @endphp
 <aside>
-    <div class="brand"><i>⛰️</i> Galian Pasir</div>
+    <div class="brand"><i>⛰️</i> <span>Galian Pasir <small class="muted">v2.0</small></span></div>
     <nav>
         <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'on' : '' }}">📊 Dashboard</a>
         @if (in_array($role, ['admin', 'master']))
             <a href="{{ route('pos') }}" class="{{ request()->routeIs('pos') ? 'on' : '' }}">🧾 Kasir (POS)</a>
             <a href="{{ route('products.index') }}" class="{{ request()->routeIs('products.*') ? 'on' : '' }}">🪨 Produk &amp; Stok</a>
+            <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'on' : '' }}">📦 Riwayat Stok</a>
             <a href="{{ route('delivery.index') }}" class="{{ request()->routeIs('delivery.*') ? 'on' : '' }}">🚚 Surat Jalan</a>
+        @endif
+        @if (in_array($role, ['owner', 'master']))
+            <a href="{{ route('reports') }}" class="{{ request()->routeIs('reports') ? 'on' : '' }}">📈 Laporan</a>
+        @endif
+        @if (in_array($role, ['admin', 'owner', 'master']))
+            <a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'on' : '' }}">👥 Pelanggan</a>
         @endif
         <a href="{{ route('sales.index') }}" class="{{ request()->routeIs('sales.*') ? 'on' : '' }}">📒 Penjualan</a>
         @if (auth()->user()->role === 'master')

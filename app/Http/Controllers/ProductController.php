@@ -13,7 +13,7 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $products = Product::query()
-            ->when($request->filled('q'), fn ($q) => $q->where('name', 'like', '%'.$request->q.'%'))
+            ->when($request->filled('q'), fn ($q) => $q->whereLike('name', '%'.$request->q.'%'))
             ->when($request->filled('category'), fn ($q) => $q->where('category', $request->category))
             ->orderBy('category')->orderBy('name')
             ->get();

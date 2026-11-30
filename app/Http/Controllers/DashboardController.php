@@ -37,11 +37,16 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $role = auth()->user()->activeRole();
+        $lowStock = in_array($role, ['owner', 'master'], true)
+            ? Product::where('active', true)->whereColumn('stock', '<=', 'min_stock')->orderBy('stock')->get()
+            : collect();
+
         return view('dashboard', [
             'stats' => $stats,
             'chart' => $chart,
             'top' => $top,
-            'lowStock' => Product::where('active', true)->whereColumn('stock', '<=', 'min_stock')->orderBy('stock')->get(),
+            'lowStock' => $lowStock,
             'recent' => Sale::with('user')->latest()->limit(6)->get(),
         ]);
     }

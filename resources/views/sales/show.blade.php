@@ -27,6 +27,9 @@
                 <td class="r">{{ $rp($i->subtotal) }}</td>
             </tr>
         @endforeach
+        @if ($sale->discount)
+            <tr><td colspan="3" class="r muted">Diskon</td><td class="r">− {{ $rp($sale->discount) }}</td></tr>
+        @endif
         <tr><td colspan="3" class="r"><b>Total</b></td><td class="r"><b>{{ $rp($sale->total) }}</b></td></tr>
         <tr><td colspan="3" class="r muted">Dibayar ({{ ucfirst($sale->payment_method) }})</td><td class="r">{{ $rp($sale->paid) }}</td></tr>
         @if ($sale->paid < $sale->total)

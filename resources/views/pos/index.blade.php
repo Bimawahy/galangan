@@ -31,9 +31,11 @@
     <div class="card" style="position:sticky;top:20px">
         <h2>Keranjang</h2>
         <div id="cart"></div>
+        <div class="field"><label>Diskon (Rp)</label><input id="discount" type="number" min="0"></div>
         <div class="total"><span>Total</span><span id="total">Rp 0</span></div>
 
-        <div class="field"><label>Nama pelanggan</label><input id="customer" placeholder="Umum"></div>
+        <div class="field"><label>Nama pelanggan</label><input id="customer" placeholder="Umum" list="customers" autocomplete="off">
+            <datalist id="customers">@foreach ($customers as $c)<option value="{{ $c }}">@endforeach</datalist></div>
         <div class="row">
             <div class="field"><label>Plat kendaraan</label><input id="plate" placeholder="L 1234 AB"></div>
             <div class="field"><label>Pembayaran</label>
@@ -70,9 +72,10 @@ function renderTiles() {
     });
 }
 
-function total() {
+function subtotal() {
     return Object.entries(cart).reduce((s, [id, q]) => s + Math.round(q * PRODUCTS.find(p => p.id == id).price), 0);
 }
+function total() { return Math.max(0, subtotal() - parseInt($('discount').value || 0)); }
 
 function renderCart() {
     const ids = Object.keys(cart);
@@ -113,6 +116,7 @@ $('cart').oninput = e => {
 $('cart').onclick = e => { if (e.target.classList.contains('x')) { delete cart[e.target.closest('.line').dataset.id]; renderCart(); } };
 $('method').onchange = updatePaid;
 $('paid').oninput = updatePaid;
+$('discount').oninput = () => { $('total').textContent = rp(total()); updatePaid(); };
 
 $('pay').onclick = async () => {
     $('error').textContent = '';
@@ -120,7 +124,7 @@ $('pay').onclick = async () => {
     const m = $('method').value;
     const body = {
         customer_name: $('customer').value, vehicle_plate: $('plate').value, payment_method: m,
-        note: $('note').value, items,
+        discount: parseInt($('discount').value || 0), note: $('note').value, items,
     };
     if (m !== 'transfer' && $('paid').value !== '') body.paid = parseInt($('paid').value);
     $('pay').disabled = true;

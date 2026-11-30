@@ -36,9 +36,7 @@
             @endforelse
         </table>
     </div>
-    @endif
 
-    @if ($ops)
     <div class="card">
         <h2>⚠️ Stok menipis</h2>
         <table>
@@ -49,7 +47,9 @@
             @endforelse
         </table>
     </div>
+    @endif
 
+    @if ($ops)
     <div class="card">
         <h2>Transaksi terakhir</h2>
         <table>

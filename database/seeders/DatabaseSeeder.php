@@ -9,7 +9,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Produksi: set SEED_PASSWORD di .env sebelum seeding, lalu ganti password lewat aplikasi.
+        // Hanya untuk dev (password default 'password'). Di server, user dibuat oleh deploy/setup-ubuntu-22.04.sh dengan password acak.
         foreach (['admin' => 'Administrator', 'owner' => 'Owner', 'master' => 'Master'] as $role => $name) {
             User::updateOrCreate(
                 ['username' => $role],
